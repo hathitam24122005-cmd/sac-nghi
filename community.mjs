@@ -1,8 +1,27 @@
 const response=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store'}});
+const pagesOrigin='https://hathitam24122005-cmd.github.io'
 export default {async fetch(req,env) {
+ const url=new URL(req.url)
+ const api=/^\/api\/(river|articles\/\d{1,2})$/.test(url.pathname)
+ const origin=req.headers.get('origin')
+ const pages=api && origin===pagesOrigin
+ if(api && !pages && (req.headers.get('sec-fetch-site')==='cross-site'||(origin && origin!==url.origin)))return response({},403)
+ if(!pages)return handle(req,env)
+ const headers={
+  'Access-Control-Allow-Origin':pagesOrigin,
+  'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers':'Content-Type, X-Reader',
+  'Access-Control-Max-Age':'600',
+  'Vary':'Origin'
+ }
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
+ const result=await handle(req,env)
+ return new Response(result.body,{status:result.status,headers:{...Object.fromEntries(result.headers),...headers}})
+}}
+async function handle(req,env) {
  const uri=new URL(req.url);
  if(uri.pathname==='/api/river'){
-  if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json')||req.headers.get('sec-fetch-site')==='cross-site'||Number(req.headers.get('content-length')||0)>4096)return response({},400)
+  if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json')||Number(req.headers.get('content-length')||0)>4096)return response({},400)
   try{
    const {reader,op,colour,body,id}=await req.json()
    if(typeof reader!=='string'||!/^[a-f0-9]{36}$/.test(reader))return response({},400)
@@ -40,7 +59,7 @@ export default {async fetch(req,env) {
  const sql=(s,...args)=>db.prepare(s).bind(...args);
  try{
  if(req.method==='POST'&&data.action!=='read'){
-  if(req.headers.get('sec-fetch-site')==='cross-site')return response({error:'origin'},403);
+
   if(data.action==='react'&&Number.isInteger(data.value)&&data.value>=-1&&data.value<=3){
    if(data.value===-1)await sql('delete from reactions where article=? and reader=?',id,viewer).run();
    else await sql('insert into reactions(article,reader,mood) values(?,?,?) on conflict(article,reader) do update set mood=excluded.mood',id,viewer,data.value).run()
@@ -62,4 +81,4 @@ export default {async fetch(req,env) {
  for(const row of m.results){counts[row.mood]=row.n;if(row.mine)own=row.mood}
  return response({counts,own,comments:c.results})
  }catch(err){console.error('Community query failed',err.name);return response({error:'unavailable'},503)}
-}}
+}

@@ -41,7 +41,7 @@ function community(page,a,rail,popup){
   const seq=++version
   if(change)pending=true
   try{
-   const url=(location.origin==='https://hathitam24122005-cmd.github.io'?'https://sac-nghi-van-hoa.kh-ng-gian-l-5804.chatgpt.site':'')+'/api/articles/'+a.id
+   const url=(location.origin==='https://hathitam24122005-cmd.github.io'?'https://sac-nghi-community-1624cb1.hathitam24122005.workers.dev':'')+'/api/articles/'+a.id
    const request=async(get=false)=>{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000)
     try{

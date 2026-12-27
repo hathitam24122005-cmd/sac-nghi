@@ -50,7 +50,7 @@ function setupRiverSN(){
  form.querySelectorAll('[data-shade]').forEach(a=>a.setAttribute('aria-pressed',a===b))
  }
  async function sync(op,id){
-  const res=await fetch((location.origin==='https://hathitam24122005-cmd.github.io'?'https://sac-nghi-van-hoa.kh-ng-gian-l-5804.chatgpt.site':'')+'/api/river',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,reader,...(op==='send'?{body:posted,colour:paint}:{})}),signal:AbortSignal.timeout(10000)})
+  const res=await fetch((location.origin==='https://hathitam24122005-cmd.github.io'?'https://sac-nghi-community-1624cb1.hathitam24122005.workers.dev':'')+'/api/river',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,reader,...(op==='send'?{body:posted,colour:paint}:{})}),signal:AbortSignal.timeout(10000)})
   if(!res.ok)throw Error(res.status)
   const data=await res.json()
   area.querySelectorAll('.floatSN').forEach((f,i)=>{
